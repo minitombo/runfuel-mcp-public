@@ -8,7 +8,7 @@ from runfuel.providers.garmin.workout_adapter import GarminWorkoutClient
 class FakeNutritionGarmin:
     def __init__(self):
         self.put_calls = []
-        self.food_log = {"mealDate": "2026-12-01", "meals": [
+        self.food_log = {"mealDate": "2026-10-15", "meals": [
             {"mealId": 10, "mealName": "BREAKFAST", "startTime": "06:00:00", "endTime": "10:00:00"},
             {"mealId": 20, "mealName": "LUNCH", "startTime": "11:00:00", "endTime": "15:00:00"},
             {"mealId": 30, "mealName": "DINNER", "startTime": "17:00:00", "endTime": "21:00:00"},
@@ -18,9 +18,9 @@ class FakeNutritionGarmin:
         self.client = SimpleNamespace(put=self.put)
 
     def connectapi(self, endpoint, params=None):
-        if endpoint == "/nutrition-service/meals/2026-12-01":
+        if endpoint == "/nutrition-service/meals/2026-10-15":
             return self.food_log
-        if endpoint == "/nutrition-service/food/logs/2026-12-01":
+        if endpoint == "/nutrition-service/food/logs/2026-10-15":
             return self.saved_log
         raise AssertionError(endpoint)
 
@@ -34,7 +34,7 @@ class FakeNutritionGarmin:
 def test_quick_add_food_selects_meal_and_verifies_stable_log_id():
     garmin = FakeNutritionGarmin()
     result = GarminWorkoutClient(garmin).quick_add_nutrition_food(
-        day="2026-12-01", meal_time="12:30:00", name="Banana",
+        day="2026-10-15", meal_time="12:30:00", name="Banana",
         calories=105, carbs=27.0, protein=1.3, fat=0.4,
     )
     assert result["status"] == "verified"
@@ -52,7 +52,7 @@ def test_quick_add_food_selects_meal_and_verifies_stable_log_id():
 def test_quick_add_food_falls_back_to_snacks_when_no_meal_window_matches():
     garmin = FakeNutritionGarmin()
     result = GarminWorkoutClient(garmin).quick_add_nutrition_food(
-        day="2026-12-01", meal_time="22:30:00", name="Yoghurt",
+        day="2026-10-15", meal_time="22:30:00", name="Yoghurt",
         calories=150, carbs=10, protein=15, fat=5,
     )
     assert result["meal_name"] == "SNACKS"
@@ -62,7 +62,7 @@ def test_quick_add_rejects_invalid_macros_before_writing():
     garmin = FakeNutritionGarmin()
     with pytest.raises(ValueError, match="calories"):
         GarminWorkoutClient(garmin).quick_add_nutrition_food(
-            day="2026-12-01", meal_time="12:00:00", name="Food",
+            day="2026-10-15", meal_time="12:00:00", name="Food",
             calories=float("nan"), carbs=10, protein=2, fat=1,
         )
     assert garmin.put_calls == []
@@ -72,7 +72,7 @@ def test_quick_add_reports_unverified_when_provider_returns_no_stable_id():
     garmin = FakeNutritionGarmin()
     garmin.client.put = lambda *args, **kwargs: {"accepted": True}
     result = GarminWorkoutClient(garmin).quick_add_nutrition_food(
-        day="2026-12-01", meal_time="12:30:00", name="Banana",
+        day="2026-10-15", meal_time="12:30:00", name="Banana",
         calories=105, carbs=27, protein=1, fat=0,
     )
     assert result["status"] == "accepted_unverified"
@@ -95,7 +95,7 @@ def test_nutrition_meal_time_requires_seconds():
     garmin = FakeNutritionGarmin()
     with pytest.raises(ValueError, match="HH:MM:SS"):
         GarminWorkoutClient(garmin).quick_add_nutrition_food(
-            day="2026-12-01", meal_time="12:30", name="Banana",
+            day="2026-10-15", meal_time="12:30", name="Banana",
             calories=105, carbs=27, protein=1, fat=0,
         )
     assert garmin.put_calls == []
