@@ -129,14 +129,14 @@ def test_weight_write_reads_back_date_history_without_claiming_unknown_verificat
     class WeightGarmin:
         def today(self):
             from datetime import date
-            return date(2026, 11, 5)
+            return date(2026, 10, 15)
         def add_weigh_in(self, value, unitKey="kg", timestamp=""):
             return {"value": value, "unitKey": unitKey}
-        def get_weigh_ins(self, start, end):
-            return {"dateWeightList": [{"weight": 90.0, "unitKey": "kg"}]}
-    result = GarminWorkoutClient(WeightGarmin()).add_weight(90, "kg")
-    assert result["date"] == "2026-11-05"
-    assert result["readback"]["dateWeightList"][0]["weight"] == 90.0
+        def connectapi(self, endpoint, params=None):
+            return {"dateWeightList": [{"weight": 72.4, "unitKey": "kg"}]}
+    result = GarminWorkoutClient(WeightGarmin()).add_weight(72.4, "kg")
+    assert result["date"] == "2026-10-15"
+    assert result["readback"]["dateWeightList"][0]["weight"] == 72.4
     assert result["status"] == "accepted_unverified"
     assert result["verified"] is False
     assert result["verification_status"] == "readback_available_matcher_not_implemented"
@@ -146,11 +146,11 @@ def test_hydration_write_reads_back_daily_summary():
     class HydrationGarmin:
         def add_hydration_data(self, value, cdate=None):
             return {"valueInML": value, "calendarDate": cdate}
-        def get_hydration_data(self, cdate):
-            return {"calendarDate": cdate, "valueInML": 750}
-    result = GarminWorkoutClient(HydrationGarmin()).add_hydration(250, "2026-11-05")
+        def get_daily_hydration_stats(self, start, end):
+            return [{"calendarDate": end, "valueInML": 750}]
+    result = GarminWorkoutClient(HydrationGarmin()).add_hydration(250, "2026-10-15")
     assert result["added_milliliters"] == 250
-    assert result["readback"]["valueInML"] == 750
+    assert result["readback"][0]["valueInML"] == 750
     assert result["status"] == "accepted_unverified"
     assert result["verified"] is False
     assert result["verification_status"] == "readback_available_matcher_not_implemented"
@@ -162,11 +162,11 @@ def test_body_composition_write_retrieves_readback():
         def get_body_composition(self, start, end):
             return {"startDate": start, "endDate": end, "entries": []}
     result = GarminWorkoutClient(BodyCompositionGarmin()).add_body_composition(
-        {"weight": 90, "percent_fat": 22.5, "muscle_mass": 35},
-        "2026-11-05T07:00:00",
+        {"weight": 72.4, "percent_fat": 18.5, "muscle_mass": 32.0},
+        "2026-10-15T07:00:00",
     )
-    assert result["date"] == "2026-11-05"
-    assert result["readback"]["startDate"] == "2026-11-05"
+    assert result["date"] == "2026-10-15"
+    assert result["readback"]["startDate"] == "2026-10-15"
     assert result["status"] == "accepted_unverified"
     assert result["verified"] is False
     assert result["verification_status"] == "readback_available_matcher_not_implemented"
@@ -175,9 +175,9 @@ def test_body_composition_write_retrieves_readback():
 def test_body_composition_rejects_unknown_or_invalid_values():
     client = GarminWorkoutClient(object())
     with pytest.raises(ValueError, match="only supported"):
-        client.add_body_composition({"weight": 90, "unsupported": 1})
+        client.add_body_composition({"weight": 72.4, "unsupported": 1})
     with pytest.raises(ValueError, match="between 0 and 100"):
-        client.add_body_composition({"weight": 90, "percent_fat": 150})
+        client.add_body_composition({"weight": 72.4, "percent_fat": 150})
 
 
 def test_activity_splits_read_returns_native_lap_data_and_validates_id():
@@ -188,8 +188,8 @@ def test_activity_splits_read_returns_native_lap_data_and_validates_id():
             self.activity_id = activity_id
             return {"activityId": activity_id, "lapDTOs": [{"lapIndex": 1, "distance": 1000}]}
     raw = SplitsGarmin()
-    result = GarminWorkoutClient(raw).get_activity_splits(25250814126)
-    assert raw.activity_id == 25250814126
+    result = GarminWorkoutClient(raw).get_activity_splits(9876543216)
+    assert raw.activity_id == 9876543216
     assert result["lapDTOs"][0]["distance"] == 1000
 
 
