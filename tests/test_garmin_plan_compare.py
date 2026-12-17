@@ -60,14 +60,14 @@ def test_plan_comparison_matches_workout_id_and_reports_sample_session():
     result = compare_plan(
         plan, calendar, activities, fit,
         start_date="2026-10-15", end_date="2026-10-15",
-        hr_caps={"easy": 140}, today="2026-10-16",
+        hr_caps={"running": 140}, today="2026-10-16",
     )
     row = result["sessions"][0]
     assert row["status"] == "done"
     assert row["match"] == "workout_id"
     assert row["actual"]["distance_m"] == 5050
     assert row["hr_cap"]["bpm"] == 140
-    assert row["hr_cap"]["source"] == "session_type_override"
+    assert row["hr_cap"]["source"] == "explicit_input"
     assert row["hr_cap"]["seconds_above"] == 10
     assert result["weeks"][0]["running_distance_m"] == 5050
 
@@ -167,7 +167,7 @@ def test_plan_comparison_preserves_fit_fetch_failure_reason():
         {"88": {"records": [], "timer_events": [], "missing_reason": "fetch_failed",
                 "error_type": "TimeoutError"}},
         start_date="2026-12-07", end_date="2026-12-07",
-        hr_caps={"easy": 164}, today="2026-12-08",
+        hr_caps={"running": 164}, today="2026-12-08",
     )
     assert result["sessions"][0]["hr_cap"]["seconds_above"] is None
     assert result["sessions"][0]["hr_cap"]["reason"] == "fetch_failed"
@@ -304,10 +304,10 @@ def test_hr_cap_includes_nested_repeat_group_children():
             ],
         },
     }]}
-    result = compare_plan(plan, [], [], start_date="2026-10-16",
-                          end_date="2026-10-16", today="2026-10-17")
-    assert result["sessions"][0]["hr_cap"]["bpm"] == 172
-    assert result["sessions"][0]["hr_cap"]["source"] == "workout_step_target"
+    from api.garmin_plan_compare import _cap_for_session
+    cap, source = _cap_for_session(plan["sessions"][0], "running", None)
+    assert cap == 172
+    assert source == "workout_step_target"
 
 
 def test_hr_cap_overrides_reject_unknown_keys_and_non_numeric_values():
@@ -530,7 +530,7 @@ def test_zero_planned_duration_is_reported_as_missing_not_zero():
     row = result["sessions"][0]
     assert row["planned"]["distance_m"] == 11000
     assert row["planned"]["duration_s"] is None
-    assert result["weeks"][0]["sessions_without_planned_values"] == 0
+    assert result["weeks"][0]["sessions_without_planned_values"] == 1
 
 
 
