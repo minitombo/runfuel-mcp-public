@@ -220,12 +220,12 @@ def test_weekly_duration_is_counted_when_activity_distance_is_missing():
 
 def test_exact_plan_workout_id_selects_longest_attempt_and_retains_other_attempts():
     plan = {"plan_id": "p", "sessions": [{
-        "date": "2026-10-16", "name": "Sample Interval Session",
-        "workout": {"sport": "running", "name": "Sample Interval Session",
+        "date": "2026-10-16", "name": "Sample Intervals 5.9 km",
+        "workout": {"sport": "running", "name": "Sample Intervals 5.9 km",
                     "metadata": {"garmin_workout_id": 9876543210}},
     }]}
     calendar = [{"date": "2026-10-16", "workoutId": 9876543210,
-                 "workout": {"workoutId": 9876543210, "workoutName": "Sample Interval Session"}}]
+                 "workout": {"workoutId": 9876543210, "workoutName": "Sample Intervals 5.9 km"}}]
     activities = [
         {"activityId": 9876543213, "workoutId": 9876543210,
          "startTimeLocal": "2026-10-16T12:22:00+13:00", "distance": 800.0,
@@ -268,8 +268,8 @@ def test_weekly_actual_totals_cover_full_monday_sunday_week_not_adjacent_week():
 
 def test_hr_cap_and_optional_are_derived_from_workout_metadata_and_steps():
     plan = {"sessions": [{
-        "date": "2026-12-07", "name": "Optional easy run",
-        "workout": {"sport": "running", "name": "Optional easy run",
+        "date": "2026-12-07", "name": "Optional recovery run",
+        "workout": {"sport": "running", "name": "Optional recovery run",
                     "steps": [{"intensity": "recovery",
                                "target": {"type": "heart_rate", "minimum": 120, "maximum": 164}}]},
     }]}
@@ -332,7 +332,7 @@ def test_session_type_uses_session_name_not_step_intensity():
         ("Easy 7 km run", "easy"),
         ("Long 11 km run", "long"),
         ("Recovery 5 km", "recovery"),
-        ("Sample Interval Workout", "fartlek"),
+        ("Fartlek", "fartlek"),
         ("Track intervals", "interval"),
     ]
     for name, expected in cases:
@@ -433,8 +433,8 @@ def test_move_window_padding_does_not_add_adjacent_week_unplanned_sessions():
 
 def test_optional_missed_session_is_counted_as_skipped_optional_not_missed():
     plan = {"sessions": [{
-        "date": "2026-12-08", "name": "Optional easy run",
-        "workout": {"sport": "running", "name": "Optional easy run",
+        "date": "2026-12-08", "name": "Optional recovery run",
+        "workout": {"sport": "running", "name": "Optional recovery run",
                     "metadata": {"optional": True}},
     }]}
     result = compare_plan(plan, [], [], start_date="2026-12-08",
