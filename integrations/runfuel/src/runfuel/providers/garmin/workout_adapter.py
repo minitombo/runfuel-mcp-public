@@ -966,7 +966,7 @@ class GarminWorkoutClient:
         # verification unless a provider identifier can be read back.
         log_id = self._find_nested_log_id(response)
         readback = self.get_nutrition_food_log(day)
-        verified = bool(log_id and self._contains_log_id(readback.get("raw"), log_id))
+        verified = bool(log_id and self._contains_log_id(readback, log_id))
         return {
             "status": "verified" if verified else "accepted_unverified",
             "date": day, "meal_name": selected.get("mealName"),
