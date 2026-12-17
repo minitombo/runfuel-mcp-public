@@ -1430,8 +1430,12 @@ class GarminWorkoutClient:
             raise RuntimeError("Garmin returned an unexpected sleep response.")
         return result
 
-    def get_hrv(self, day: str):
-        """Read one Garmin HRV record using the pinned get_hrv_data method."""
+    def get_hrv(self, day: str, return_timeseries: bool = False):
+        """Read one Garmin HRV record; time-series output is not supported."""
+        if not isinstance(return_timeseries, bool):
+            raise ValueError("return_timeseries must be a boolean.")
+        if return_timeseries:
+            raise ValueError("Garmin HRV endpoint does not support a return_timeseries option.")
         day = self._canonical_day(day, "date")
         result = self.client.get_hrv_data(day)
         if result is not None and not isinstance(result, (dict, list)):
