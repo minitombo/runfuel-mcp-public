@@ -191,19 +191,17 @@ def test_gear_report_accepts_garmin_gear_uuid_field():
     assert row["distance_km"] == 42
 
 
-def test_activity_context_reads_garmin_summary_dto_and_v2_gear_name():
+def test_activity_context_reads_alternate_garmin_fields_and_v2_gear_name():
     result = activity_context({
         "activityId": 9876543215,
         "activityName": "Sample Afternoon Run",
         "distance": 5000.0,
         "duration": 1800.0,
-        "summaryDTO": {
-            "directWorkoutFeel": 12,
-            "directWorkoutRpe": 30,
-            "beginPotentialStamina": 88.0,
-            "endPotentialStamina": 70.0,
-            "minAvailableStamina": 70.0,
-        },
+        "directWorkoutFeel": 12,
+        "directWorkoutRpe": 30,
+        "beginPotentialStamina": 88.0,
+        "endPotentialStamina": 70.0,
+        "minAvailableStamina": 65.0,
     }, None, {
         "uuid": "gear-uuid",
         "brand": "SampleBrand",
@@ -212,7 +210,7 @@ def test_activity_context_reads_garmin_summary_dto_and_v2_gear_name():
     })
     assert result["feel"] == 12
     assert result["effort"] == 30
-    assert result["stamina"] == {"start": 88.0, "end": 70.0}
+    assert result["stamina"] == {"start": 88.0, "end": 70.0, "minimum_available": 65.0}
     assert result["gear"]["name"] == "SampleBrand Daily Trainer"
     assert result["summary"]["distance_m"] == 5000.0
     assert result["summary"]["duration_s"] == 1800.0
