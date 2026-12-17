@@ -93,7 +93,7 @@ def test_activity_context_normalizes_alternate_feel_effort_stamina_and_gear_fiel
     }, {"temperature": 70})
     assert result["feel"] == 50
     assert result["effort"] == 40
-    assert result["stamina"] == {"start": 100, "end": 40}
+    assert result["stamina"] == {"start": 100, "end": 40, "minimum_available": None}
     assert result["gear"]["gear_id"] == "shoe-uuid"
     assert result["weather"]["temperature_unit"] == "not_supplied_by_provider"
 
