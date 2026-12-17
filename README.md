@@ -35,6 +35,35 @@
 - [Contributing](CONTRIBUTING.md)
 - [MIT License](LICENSE)
 
+## Fork and deploy your own RunFuel instance
+
+RunFuel is source code you host yourself — this repository is not a shared hosted service. A fork gives you your own codebase; you must supply your own hosting, database, provider credentials and accounts.
+
+### What you need
+
+- A GitHub account to fork this repository.
+- A Vercel account to host the MCP backend.
+- An Upstash Redis database dedicated to your RunFuel deployment.
+- Your own Garmin and MyFitnessPal accounts.
+- For the default MyFitnessPal native sign-in mode, your own server-side native client ID and secret. See the self-hosting guide for the supported alternatives.
+- Claude or another client that supports remote MCP with OAuth, if you want to use the MCP server.
+
+### Quick deployment
+
+1. **Fork this repository** to your own GitHub account or organisation.
+2. **Create an Upstash Redis database** and keep its REST URL and token private.
+3. **Import your fork into Vercel.** Deploy from your fork, not from another person's deployment.
+4. **Add your own environment variables** in Vercel → Settings → Environment Variables. At minimum, configure `RUNFUEL_BASE_URL`, a strong unique `RUNFUEL_OAUTH_PASSWORD`, `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. Add your own `GARMIN_PERSONAL_API_KEY` and, for native MyFitnessPal sign-in, `MFP_NATIVE_CLIENT_ID` and `MFP_NATIVE_CLIENT_SECRET`. The full variable list and authentication options are in the [self-hosting guide](docs/SELF_HOSTING.md).
+5. **Redeploy** after setting the environment variables. Open `https://YOUR-DOMAIN/health` to check that the service responds, then open `https://YOUR-DOMAIN/settings` and sign in with username `admin` and your OAuth password. Add or verify your provider credentials there.
+6. **Connect your MCP client** to `https://YOUR-DOMAIN/mcp` and complete the OAuth flow using your own deployment password.
+7. **Optionally install the Android app.** Build it from the included source using the [Android build guide](app/BUILD.md), then enter your own backend's base URL in the app (without `/mcp`).
+
+For the complete walkthrough — including Upstash setup, native and cookie-based MyFitnessPal connection, Android setup, privacy and updates — follow **[Self-hosting RunFuel](docs/SELF_HOSTING.md)**.
+
+> **Important — writes are enabled by default.** New RunFuel accounts currently start with Garmin and MyFitnessPal read/write permissions enabled, both write modes set to `always`, and the global write switch on. This means an explicitly invoked write or deletion can run without an additional RunFuel approval prompt. Review the integration settings and change either provider to `ask` or `never` before connecting real accounts if you want an approval step or read-only access. MyFitnessPal-to-Garmin nutrition sync is off by default. RunFuel does not initiate writes by itself; a write tool must still be explicitly called.
+
+> **Keep your installation separate.** Use your own Vercel project, Redis database, Garmin/MFP credentials, OAuth password and Android signing key. Never copy credentials, tokens, cookies, environment variables or database details from another RunFuel installation. Do not commit secrets to your fork.
+
 ## Architecture
 
 ```text
