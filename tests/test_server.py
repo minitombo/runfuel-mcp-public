@@ -697,7 +697,7 @@ class GarminConnectWeightCompatibilityTests(unittest.IsolatedAsyncioTestCase):
                 )
                 result = await wrapped(start="2026-12-02", end="2026-12-02")
             garmin.read_data.assert_awaited_once_with(
-                "weight-read-principal", "get_weight", "2026-12-02", "2026-12-02",
+                "weight-read-principal", "get_weight", "2026-12-02", "2026-12-02", False,
             )
             self.assertEqual(result["dateWeightList"][0]["weight"], 72.4)
         finally:
