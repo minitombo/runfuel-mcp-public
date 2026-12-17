@@ -134,7 +134,7 @@ def test_weight_write_reads_back_date_history_without_claiming_unknown_verificat
             return {"value": value, "unitKey": unitKey}
         def connectapi(self, endpoint, params=None):
             return {"dateWeightList": [{"weight": 72.4, "unitKey": "kg"}]}
-    result = GarminWorkoutClient(WeightGarmin()).add_weight(72.4, "kg")
+    result = GarminWorkoutClient(WeightGarmin()).add_weight(72.4, "kg", "2026-10-15T07:00:00")
     assert result["date"] == "2026-10-15"
     assert result["readback"]["dateWeightList"][0]["weight"] == 72.4
     assert result["status"] == "accepted_unverified"
