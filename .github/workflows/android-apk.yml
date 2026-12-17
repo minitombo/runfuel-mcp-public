@@ -135,8 +135,23 @@ jobs:
         working-directory: build_workspace
         run: flutter analyze --no-fatal-infos
 
+      - name: Check release signing configuration
+        id: signing_config
+        env:
+          RUNFUEL_KEYSTORE_BASE64: ${{ secrets.RUNFUEL_KEYSTORE_BASE64 }}
+          RUNFUEL_STORE_PASSWORD: ${{ secrets.RUNFUEL_STORE_PASSWORD }}
+          RUNFUEL_KEY_ALIAS: ${{ secrets.RUNFUEL_KEY_ALIAS }}
+          RUNFUEL_KEY_PASSWORD: ${{ secrets.RUNFUEL_KEY_PASSWORD }}
+        run: |
+          if [ -n "${RUNFUEL_KEYSTORE_BASE64:-}" ] && [ -n "${RUNFUEL_STORE_PASSWORD:-}" ] && [ -n "${RUNFUEL_KEY_ALIAS:-}" ] && [ -n "${RUNFUEL_KEY_PASSWORD:-}" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Configure permanent Android app signing
         id: signing
+        if: steps.signing_config.outputs.configured == 'true'
         working-directory: build_workspace
         env:
           RUNFUEL_KEYSTORE_BASE64: ${{ secrets.RUNFUEL_KEYSTORE_BASE64 }}
@@ -183,17 +198,25 @@ jobs:
           if 'signingConfig = signingConfigs.getByName("release")' not in source:
               raise SystemExit("Release signing configuration was not applied")
           PY
+      - name: Skip signed release APK (signing secrets not configured)
+        if: steps.signing_config.outputs.configured != 'true'
+        run: echo "Release APK signing is not configured. Fork maintainers can add their own signing secrets to enable signed APK releases."
+
       - name: Build ARM64 release APK
+        if: steps.signing_config.outputs.configured == 'true'
         working-directory: build_workspace
         run: flutter build apk --release --target-platform android-arm64
 
       - name: Name the downloadable APK
+        if: steps.signing_config.outputs.configured == 'true'
         run: cp build_workspace/build/app/outputs/flutter-apk/app-release.apk RunFuel-Android-ARM64.apk
 
       - name: Verify installable APK
+        if: steps.signing_config.outputs.configured == 'true'
         run: test -s RunFuel-Android-ARM64.apk
 
       - name: Upload APK artifact
+        if: steps.signing_config.outputs.configured == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: RunFuel-Android-ARM64
