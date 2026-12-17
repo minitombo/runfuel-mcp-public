@@ -444,7 +444,7 @@ def compare_plan(plan: dict, scheduled_entries: list[dict], activities: list[dic
         if exact_matches:
             matches = exact_matches
         ambiguous = len(matches) > 1 and matches[0][0] != 0 and matches[0][:2] == matches[1][:2]
-        activity = matches[0][2] if matches else None
+        activity = matches[0][2] if matches and not ambiguous else None
         match_type = "ambiguous" if ambiguous else matches[0][3] if matches else "none"
         additional_attempts = [
             {"activity_id": _activity_id(item[2]), "distance_m": _distance(item[2]),
