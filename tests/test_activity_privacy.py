@@ -269,7 +269,7 @@ class ActivityPrivacySanitizerTests(unittest.TestCase):
             self.assertEqual(day["summary"]["method"], "get_daily_summary")
             self.assertEqual(day["sleep"]["method"], "get_sleep")
             self.assertEqual(day["hrv"]["method"], "get_hrv")
-            self.assertEqual(day["stress"]["args"], ("2026-12-07", "2026-12-07"))
+            self.assertEqual(day["stress"]["args"], ["2026-12-07", "2026-12-07"])
             self.assertEqual(day["activities"]["method"], "get_activities_by_date")
             self.assertEqual(heart["method"], "get_heart_rate")
             self.assertEqual(spo2["method"], "get_spo2")
