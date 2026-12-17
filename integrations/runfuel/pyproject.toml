@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "runfuel-mcp"
+version = "0.1.0"
+description = "Unified Garmin Connect and MyFitnessPal read/write MCP server"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+license = {text = "MIT"}
+dependencies = [
+  "mcp>=1.28.1,<2",
+  "httpx>=0.27,<1",
+  "PyJWT>=2.10,<3",
+  "cryptography>=43,<47",
+  "garminconnect==0.3.20",
+  "fitparse>=1.2.0,<2",
+  "pydantic>=2.7,<3",
+  "uvicorn>=0.30,<1",
+]
+
+[project.scripts]
+runfuel-mcp = "runfuel.server:main"
+runfuel-mcp-http = "runfuel.http_server:main"
+
+[project.optional-dependencies]
+test = ["pytest>=8", "pytest-asyncio>=0.24", "respx>=0.21", "ruff>=0.6"]
+cookie-compat = ["mfp-mcp==0.4.3"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/runfuel"]
