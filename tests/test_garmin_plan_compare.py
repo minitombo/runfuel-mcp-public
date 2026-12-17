@@ -220,7 +220,7 @@ def test_weekly_duration_is_counted_when_activity_distance_is_missing():
 
 def test_exact_plan_workout_id_selects_longest_attempt_and_retains_other_attempts():
     plan = {"plan_id": "p", "sessions": [{
-        "date": "2026-10-16", "name": "Sample Intervals 5.9 km",
+        "date": "2026-10-16", "name": "Sample Intervals 5.9 km", "estimated_distance_meters": 5900,
         "workout": {"sport": "running", "name": "Sample Intervals 5.9 km",
                     "metadata": {"garmin_workout_id": 9876543210}},
     }]}
